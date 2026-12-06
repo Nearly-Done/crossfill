@@ -1,0 +1,28 @@
+# Managed by Nearly Done ops (ops/templates/.prettierignore): edit there and run make ops/sync.
+# Dependencies, build and test output
+node_modules/
+dist/
+dist-*/
+build/
+coverage/
+storybook-static/
+playwright-report/
+test-results/
+.wrangler/
+.terraform/
+.tsbuild/
+.turbo/
+.temp/
+*.tsbuildinfo
+pnpm-lock.yaml
+
+# Markdown is not formatted: Prettier pads every table to align its columns, which rewrites whole
+# tables for a one-cell edit
+*.md
+
+# Synced from ops and the plugin, and kept byte-identical for make ops/audit
+.claude/
+.cursor/
+.github/
+
+# ops:project-overrides (generated files and the project's own exclusions go below this line)

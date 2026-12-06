@@ -1,0 +1,39 @@
+# Managed by Nearly Done ops (ops/templates/.github/dependabot.yml): edit there and run make ops/sync.
+# Weekly, minor and patch grouped; Node itself is pinned by mise.toml, not Dependabot. An ecosystem
+# with no manifest in the repo is skipped.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: main
+    schedule:
+      interval: weekly
+    labels: []
+    versioning-strategy: increase
+    groups:
+      npm-non-major:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
+    schedule:
+      interval: weekly
+    labels: []
+
+  - package-ecosystem: terraform
+    directory: /infra
+    target-branch: main
+    schedule:
+      interval: weekly
+    labels: []
+
+  # ops:project-overrides (more ecosystems for this repo, e.g. cargo or a second npm directory, go below)

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "exempt": [
+    "spec/",
+    "scripts/",
+    ".github/",
+    ".claude/",
+    "*.md",
+    "Makefile",
+    "versions.json",
+    "ops.json",
+    "mise.toml",
+    "Brewfile",
+    ".editorconfig",
+    ".gitignore",
+    ".node-version",
+    ".npmrc",
+    ".prettierrc.json",
+    ".prettierignore",
+    "commitlint.config.js",
+    "eslint.config.js",
+    "knip.json",
+    "vitest.config.ts",
+    "LICENSE"
+  ],
+  "units": {
+    "lib": {
+      "kind": "semver",
+      "version": "0.1.0",
+      "paths": [
+        "src/",
+        "bench/",
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "tsconfig.json",
+        "tsconfig.base.json",
+        "tsconfig.lib.json"
+      ]
+    }
+  }
+}

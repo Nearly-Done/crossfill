@@ -1,0 +1,82 @@
+# Managed by Nearly Done ops (ops/templates/.github/workflows/release.yml): edit there and run make ops/sync.
+#
+# Release a versions.json unit from main: the same `make release` the owner runs on the laptop
+# (make check, the version commit, the tag, the push). Started by hand only, and switched off until
+# ops.json `workflows.release` is "on" and `make workflows/apply` has run. Releasing from the laptop
+# stays the default and always works (ops/spec/deployment.md#github-actions).
+#
+# Needs the repo secret OP_SERVICE_ACCOUNT_TOKEN (the project's 1Password service account): it
+# checks out ops, and a project whose own release needs secrets loads them through ops' loader.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      unit:
+        description: The versions.json unit to release (empty = the first unit)
+        type: string
+        required: false
+      version:
+        description: An exact version instead of the one the commits give (X.Y.Z)
+        type: string
+        required: false
+      dry_run:
+        description: Show the next version only; change nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # the release commit and tag
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: make release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # --- ops at the pinned ref, as ../ops (the same steps in ci.yml, release.yml and deploy.yml) ---
+      - uses: 1password/install-cli-action@v2
+      - name: Check out ops at opsRef
+        if: github.repository != 'Nearly-Done/ops'
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          test -n "$OP_SERVICE_ACCOUNT_TOKEN" || { echo "::error::the repo secret OP_SERVICE_ACCOUNT_TOKEN is not set (ops/spec/environments.md#service-accounts)"; exit 1; }
+          key="$RUNNER_TEMP/ops-deploy-key"
+          (umask 077; op read "op://6hbbk24tc6wkloogrd2trsr65m/iaarskeqf7vkk4biw2xdoyl4sa/private key?ssh-format=openssh" >"$key")
+          ref="$(jq -r .opsRef ops.json)"
+          GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git clone --quiet --depth 1 --branch "$ref" git@github.com:Nearly-Done/ops.git ../ops
+          rm -f "$key"
+      - uses: jdx/mise-action@v2
+      - name: Homebrew tools (macOS runners only)
+        if: runner.os == 'macOS'
+        run: brew bundle --file=Brewfile
+      # --- end of the shared setup ---
+
+      - name: Commit as GitHub Actions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: make install
+      - name: make release
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          UNIT_INPUT: ${{ inputs.unit }}
+          VERSION_INPUT: ${{ inputs.version }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run && '1' || '' }}
+        run: |
+          args=()
+          [[ -n "$UNIT_INPUT" ]] && args+=("UNIT=$UNIT_INPUT")
+          [[ -n "$VERSION_INPUT" ]] && args+=("V=$VERSION_INPUT")
+          [[ -n "$DRY_RUN_INPUT" ]] && args+=("DRY_RUN=1")
+          make release ${args[@]+"${args[@]}"}

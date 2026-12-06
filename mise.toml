@@ -1,0 +1,9 @@
+# Managed by Nearly Done ops (ops/templates/mise.toml): edit there and run make ops/sync.
+# The pinned toolchain every Nearly Done repo shares: `mise install` in the repo, then `make doctor`.
+[tools]
+node = "24.16.0"
+pnpm = "11.6.0"
+terraform = "1.17.1"
+jq = "1.8.2"
+
+# ops:project-overrides (extra tools for this repo go below)

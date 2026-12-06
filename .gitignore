@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.tsbuild/
+*.tsbuildinfo
+
+# Coverage
+coverage/
+
+# Local CLI caches (actionlint download, etc.)
+.temp/
+
+# Environment and secrets: secrets live in 1Password only (scripts/load-env.sh)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!config/.env.default.example
+!config/.env.production.example
+*.pem
+*.key
+*.p12
+credentials.json
+
+# Generated at deploy from wrangler.jsonc (launch work)
+wrangler.generated.jsonc
+
+# Wrangler local state and dry-run output
+.wrangler/
+
+# Terraform working dirs (state lives in R2)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Logs
+*.log
+
+# Editor and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Synced agent skills and agent worktrees
+.claude/skills/
+.claude/worktrees/

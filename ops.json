@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "name": "crossword",
+  "opsRef": "ops-v0.8.0",
+  "kinds": ["node"],
+  "onePassword": {
+    "vault": "mlngfhw7jog7lnkt2yo7emy6fa",
+    "default": "t5bozzop6nuyvs5zcctkyg2rai",
+    "production": "hjpjwhti2kgp6hsz5mb6yk2mpm"
+  }
+}

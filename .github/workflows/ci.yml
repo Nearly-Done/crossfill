@@ -1,0 +1,74 @@
+# Managed by Nearly Done ops (ops/templates/.github/workflows/ci.yml): edit there and run make ops/sync.
+#
+# CI: `make check` on every push to main and every pull request, as on the laptop. It ships switched
+# off. Whether it runs is set by ops.json `workflows.ci` ("on"/"off", default off) and applied with
+# `make workflows/apply`, never by editing this file (ops/spec/deployment.md#github-actions).
+#
+# Needs the repo secret OP_SERVICE_ACCOUNT_TOKEN: the project's 1Password service account, which
+# reads ops' deploy key from the Deploy vault to check out the private ops repo at ops.json opsRef.
+# Nothing else is loaded; `make check` needs no secret. Dependabot's pull requests get no secrets,
+# so with CI on they fail at that step: merge them after `make check` on the laptop.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "spec/**", "docs/**"]
+  pull_request:
+    paths-ignore: ["**/*.md", "spec/**", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch or pull request: a newer push cancels the older run (saves minutes).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: make check
+    # Linux unless the repo variable CI_RUNNER says otherwise (`make workflows/apply` sets macos-15
+    # for kind apple). macOS minutes cost about ten times Linux ones.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # versions.ts reads the history and tags
+
+      # --- ops at the pinned ref, as ../ops (the same steps in ci.yml, release.yml and deploy.yml) ---
+      - uses: 1password/install-cli-action@v2
+        if: github.repository != 'Nearly-Done/ops'
+      - name: Check out ops at opsRef
+        if: github.repository != 'Nearly-Done/ops'
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          test -n "$OP_SERVICE_ACCOUNT_TOKEN" || { echo "::error::the repo secret OP_SERVICE_ACCOUNT_TOKEN is not set (ops/spec/environments.md#service-accounts)"; exit 1; }
+          key="$RUNNER_TEMP/ops-deploy-key"
+          (umask 077; op read "op://6hbbk24tc6wkloogrd2trsr65m/iaarskeqf7vkk4biw2xdoyl4sa/private key?ssh-format=openssh" >"$key")
+          ref="$(jq -r .opsRef ops.json)"
+          GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git clone --quiet --depth 1 --branch "$ref" git@github.com:Nearly-Done/ops.git ../ops
+          rm -f "$key"
+      - uses: jdx/mise-action@v2 # the toolchain mise.toml pins (Node, pnpm, Terraform, jq, …)
+      - name: Homebrew tools (macOS runners only)
+        if: runner.os == 'macOS'
+        run: brew bundle --file=Brewfile
+      # --- end of the shared setup ---
+
+      - name: pnpm store cache
+        if: hashFiles('**/pnpm-lock.yaml') != ''
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: steps.pnpm-store.outputs.path != ''
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - run: make install
+      - run: make check

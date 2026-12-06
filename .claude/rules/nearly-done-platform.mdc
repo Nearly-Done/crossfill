@@ -1,0 +1,21 @@
+---
+description: Nearly Done platform conventions for this repo (managed by ops/templates; edit there and run make ops/sync)
+alwaysApply: true
+---
+
+# Nearly Done platform
+
+Follow the Nearly Done skills from the `nearly-done` plugin (installed from this ops repo's marketplace): `nearly-done:secrets`, `nearly-done:versioning`, `nearly-done:conventional-commits`, `nearly-done:makefile`, `nearly-done:scripts`, `nearly-done:deployments`, `nearly-done:cloudflare`, `nearly-done:posthog`, `nearly-done:github`, `nearly-done:spec`, `nearly-done:project-setup`.
+
+- Shared operations live in the sibling `../ops` checkout; this repo's `ops.json` pins the ops ref and names its kinds. `make ops/sync` copies the managed files in, `make ops/audit` (in `make check`) fails on drift.
+- Secrets: `scripts/load-env.sh` only (a shim onto ops); never print values; no dotenv fallbacks; never write secrets to disk (no `.dev.vars`, `.env`). Shared deploy credentials live in the `Nearly Done / Deploy` vault, runtime secrets in this project's vault.
+- Tools: Node, pnpm, Terraform and jq are the versions `mise.toml` pins, and `make` puts them on `PATH` itself. Run things through `make` targets rather than a bare `node`, `pnpm` or `wrangler`; a shell with no Node is normal and is not something to fix.
+- Local dev: `make dev` loads the 1Password Default Environment itself; never rely on secrets pre-exported in the shell. 1Password is required and has no fallback: when it is locked or not running the target fails, and the answer is to ask the owner to unlock it. Never add or use a way around it (a "no-vault" target or launch configuration, placeholder values, `.dev.vars`, the server's bare command).
+- Ports: local ports are handed out, not fixed. `ops.json` `dev.ports` names each dev service and its preferred port, and a command reads `DEV_<NAME>_PORT` (`make dev/ports` shows what this checkout has), so this project's Postgres, Worker and web server run beside every other project's and beside another worktree's. Never write a port number into a target, script or config without that variable in front of it.
+- Claude previews: `.claude/launch.json` has one configuration per dev service a browser opens, named after the service (`web`, `worker`, `docs`; no project name, no variants) and run as `make <target> PREVIEW=<service>`. A repo with Terraform enables the Terraform plugin in `.claude/settings.json`. `make ops/audit` checks both.
+- New projects are not registered anywhere: a repo is a Nearly Done project when it sits beside `../ops` with an `ops.json`.
+- Versions: root `versions.json`, one unit per shipped surface, managed by ops' `versions.ts`; never edit it by hand, versions change only at release.
+- Commits: Conventional Commits (`feat:`, `fix:`, …); `spec/` updated in the same commit.
+- Deploy: production deploys, Terraform applies and production data writes are owner-run through `make` targets, from the laptop by default. The CI, Release and Deploy workflows are switched on or off only through `ops.json` `workflows` and `make workflows/apply`, never by editing them. Agents never run deploys, never start Release or Deploy, and never switch a workflow on.
+- Prefer `make` targets (`make i` = install, `make check` = the gate). The same action has the same target in every Nearly Done repo: `make dev` or `make dev/<service>` for local servers, `make run/<where>` for an app, `make test/<layer>`, `make xcode`; `make help` lists them. Name a new target the common way (`nearly-done:makefile`), never `thing/dev` or a hyphenated name.
+- Docs: `spec/` is the single source of truth; `AGENTS.md` is the agent entrypoint.

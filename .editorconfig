@@ -1,0 +1,18 @@
+# Managed by Nearly Done ops (ops/templates/.editorconfig): edit there and run make ops/sync.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+
+# ops:project-overrides (the project's own sections go below this line)
