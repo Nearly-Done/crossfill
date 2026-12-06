@@ -57,7 +57,7 @@ jobs:
           GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
             git clone --quiet --depth 1 --branch "$ref" git@github.com:Nearly-Done/ops.git ../ops
           rm -f "$key"
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v5
       - name: Homebrew tools (macOS runners only)
         if: runner.os == 'macOS'
         run: brew bundle --file=Brewfile
