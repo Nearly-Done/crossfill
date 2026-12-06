@@ -63,7 +63,7 @@ jobs:
         if: hashFiles('**/pnpm-lock.yaml') != ''
         id: pnpm-store
         run: echo "path=$(pnpm store path --silent)" >>"$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: steps.pnpm-store.outputs.path != ''
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
