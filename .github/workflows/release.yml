@@ -44,7 +44,7 @@ jobs:
           fetch-depth: 0
 
       # --- ops at the pinned ref, as ../ops (the same steps in ci.yml, release.yml and deploy.yml) ---
-      - uses: 1password/install-cli-action@v2
+      - uses: 1password/install-cli-action@v4
       - name: Check out ops at opsRef
         if: github.repository != 'Nearly-Done/ops'
         env:

@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0 # versions.ts reads the history and tags
 
       # --- ops at the pinned ref, as ../ops (the same steps in ci.yml, release.yml and deploy.yml) ---
-      - uses: 1password/install-cli-action@v2
+      - uses: 1password/install-cli-action@v4
         if: github.repository != 'Nearly-Done/ops'
       - name: Check out ops at opsRef
         if: github.repository != 'Nearly-Done/ops'
