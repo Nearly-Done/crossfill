@@ -1,6 +1,6 @@
 {
   "name": "crossfill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Crossword grid templates and a seeded constraint-propagation filler. Pure TypeScript, no runtime dependencies; runs in Node, browsers, Deno, Bun and edge workers.",
   "keywords": [
     "crossword",
