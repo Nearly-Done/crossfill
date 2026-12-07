@@ -68,7 +68,9 @@ jobs:
 
   pr-title:
     name: Conventional pull request title
-    if: github.event_name == 'pull_request'
+    # Dependabot always capitalises "Bump", which the lower-case subject rule rejects. A skipped
+    # job counts as passing for the required check, so its pull requests can still merge.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
