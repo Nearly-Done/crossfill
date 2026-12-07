@@ -1,0 +1,81 @@
+{
+  "name": "crossfill",
+  "version": "0.1.0",
+  "description": "Crossword grid templates and a seeded constraint-propagation filler. Pure TypeScript, no runtime dependencies; runs in Node, browsers, Deno, Bun and edge workers.",
+  "keywords": [
+    "crossword",
+    "crossword-generator",
+    "crossword-filler",
+    "puzzle",
+    "grid",
+    "constraint-propagation",
+    "constraint-satisfaction",
+    "word-game",
+    "deterministic",
+    "seeded"
+  ],
+  "homepage": "https://github.com/Nearly-Done/crossfill#readme",
+  "bugs": "https://github.com/Nearly-Done/crossfill/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nearly-Done/crossfill.git"
+  },
+  "license": "0BSD",
+  "author": "Nearly Done <hello@nearlydone.tech> (https://nearlydone.tech)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fixtures": {
+      "types": "./dist/fixtures/words.d.ts",
+      "default": "./dist/fixtures/words.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "check": "pnpm lint && pnpm format:check && pnpm build && pnpm typecheck && pnpm deadcode && pnpm test && pnpm package:check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "deadcode": "knip",
+    "bench": "tsx bench/bench.ts",
+    "package:check": "publint --strict && attw --pack . --profile esm-only",
+    "examples": "node examples/node/fill.mjs",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@commitlint/cli": "^21.2.2",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.13.2",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "knip": "^6.48.0",
+    "prettier": "^3.10.1",
+    "publint": "^0.3.25",
+    "tsx": "^4.23.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.1"
+  }
+}

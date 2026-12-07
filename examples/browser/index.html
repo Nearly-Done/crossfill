@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>crossfill in the browser</title>
+    <style>
+      body {
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        margin: 2rem;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      td {
+        width: 2rem;
+        height: 2rem;
+        border: 1px solid #333;
+        text-align: center;
+        font-weight: 600;
+      }
+      td.black {
+        background: #111;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>crossfill</h1>
+    <p><button id="again">New grid</button> <span id="status"></span></p>
+    <table id="grid"></table>
+
+    <script type="module">
+      // Loads crossfill from a CDN with no build step. In an app, `npm install crossfill` and
+      // import it by name instead; any bundler works.
+      import { buildWordIndex, fill, generateTemplate } from "https://esm.sh/crossfill@0";
+      import { fixtureEntries } from "https://esm.sh/crossfill@0/fixtures";
+
+      const index = buildWordIndex(fixtureEntries(), { maxLength: 9 });
+      const grid = document.getElementById("grid");
+      const status = document.getElementById("status");
+
+      function draw() {
+        for (let tries = 0; tries < 50; tries++) {
+          const seed = (Math.random() * 2 ** 32) >>> 0; // the library itself never uses Math.random
+          const template = generateTemplate("british", { size: 9, maxSlot: 5 }, seed);
+          const result = template && fill(template, { index, seed });
+          if (result?.status !== "filled") continue;
+
+          grid.replaceChildren();
+          for (let row = 0; row < 9; row++) {
+            const tr = grid.insertRow();
+            for (const letter of result.letters.slice(row * 9, row * 9 + 9)) {
+              const td = tr.insertCell();
+              if (letter === "#") td.className = "black";
+              else td.textContent = letter;
+            }
+          }
+          status.textContent = `${template.id}, seed ${seed}`;
+          return;
+        }
+        status.textContent = "no fill found";
+      }
+
+      document.getElementById("again").addEventListener("click", draw);
+      draw();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+# The toolchain for working on crossfill: `mise install` in the repo root. Without mise, install
+# the Node version in .node-version and run `corepack enable` for pnpm.
+[tools]
+node = "24.16.0"
+pnpm = "11.6.0"

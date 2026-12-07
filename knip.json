@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/index.ts", "src/fixtures/words.ts", "examples/**/*.{ts,mjs}"],
+  "project": ["src/**/*.ts", "bench/**/*.ts", "examples/**/*.{ts,mjs}"],
+  "ignoreDependencies": ["@commitlint/cli"]
+}

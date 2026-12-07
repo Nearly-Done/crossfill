@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as documented
+type: Bug
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: >
+        The smallest code that shows it. Fills are deterministic, so include the template (style,
+        size and seed, or `blocksToString` output), the seed and the options you passed. If a word
+        list matters, a short excerpt or where to get it.
+      render: ts
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: crossfill version
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime and version
+      placeholder: Node 24.1, Chrome 140, Cloudflare Workers, Deno 2.4…
+    validations:
+      required: true
